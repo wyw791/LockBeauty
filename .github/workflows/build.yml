@@ -5,9 +5,13 @@ on:
     branches: [main]
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+      - name: Select Xcode 16.0
+        run: |
+          sudo xcode-select -s /Applications/Xcode_16.app
+          xcodebuild -version
       - name: Unzip source
         run: unzip -o LockBeauty-source.zip
       - name: Install ldid
