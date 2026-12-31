@@ -15,7 +15,8 @@ jobs:
       - name: Install Theos
         run: |
           git clone --recursive https://github.com/roothide/theos.git "$HOME/theos"
-          if [ ! -d "$HOME/theos/sdks" ] || [ -z "$(ls -A "$HOME/theos/sdks" 2>/dev/null)" ]; then git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"; fi
+          if ! ls -d "$HOME/theos/sdks"/iPhoneOS*.sdk >/dev/null 2>&1; then rm -rf "$HOME/theos/sdks"; git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"; fi
+          ls "$HOME/theos/sdks"
           echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
       - name: Build deb
         run: |
