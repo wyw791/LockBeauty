@@ -1,0 +1,28 @@
+name: Build deb
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source
+        run: unzip -o LockBeauty-source.zip
+      - name: Install ldid
+        run: brew install ldid
+      - name: Install Theos
+        run: |
+          git clone --recursive https://github.com/roothide/theos.git "$HOME/theos"
+          if [ ! -d "$HOME/theos/sdks" ] || [ -z "$(ls -A "$HOME/theos/sdks" 2>/dev/null)" ]; then git clone --depth 1 https://github.com/theos/sdks.git "$HOME/theos/sdks"; fi
+          echo "THEOS=$HOME/theos" >> "$GITHUB_ENV"
+      - name: Build deb
+        run: |
+          export THEOS="$HOME/theos"
+          make package FINALPACKAGE=1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LockBeauty-deb
+          path: packages/*.deb
+          if-no-files-found: error
